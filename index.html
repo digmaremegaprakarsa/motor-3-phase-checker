@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipe Online Condition Monitoring Motor 3 Fase</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#26313d;--text:#e6edf3;--muted:#8b98a5;--ok:#3fb950;--warn:#d29922;--alarm:#f85149;--acc:#58a6ff;}
+@media (prefers-color-scheme: light){:root{--bg:#f4f6f8;--panel:#fff;--line:#d8dee4;--text:#1f2328;--muted:#656d76;--ok:#1a7f37;--warn:#9a6700;--alarm:#cf222e;--acc:#0969da;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:18px 24px;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}
+h2{font-size:14px;margin:0 0 10px}
+.sub{color:var(--muted);margin:4px 0 0;font-size:13px}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+main{padding:16px 24px;display:grid;gap:16px;max-width:1400px;margin:auto}
+.row1{display:grid;grid-template-columns:260px 1fr;gap:16px}
+.row2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.row3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.cardhead h2{margin:0}
+.health svg{width:180px;height:180px;display:block;margin:4px auto 8px}
+.health .big{text-align:center;font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px;border-left:4px solid var(--ok)}
+.kpi .lab{color:var(--muted);font-size:12px}
+.kpi .val{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .unit{font-size:12px;color:var(--muted);font-weight:400}
+.kpi .rng{font-size:11px;color:var(--muted)}
+.kpi .badge{float:right;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid currentColor}
+.s0{border-left-color:var(--ok)!important}.s1{border-left-color:var(--warn)!important}.s2{border-left-color:var(--alarm)!important}
+.t0{color:var(--ok)}.t1{color:var(--warn)}.t2{color:var(--alarm)}
+canvas{width:100%;height:220px;display:block}
+.legend{color:var(--muted);font-size:12px;margin-top:6px}
+ul.diag{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.dg{padding:8px 10px;border-radius:6px;border:1px solid var(--line);font-size:13px}
+.dg b{display:block;font-size:12px;margin-bottom:2px}
+.dg.c0{border-left:4px solid var(--ok)}.dg.c1{border-left:4px solid var(--warn)}.dg.c2{border-left:4px solid var(--alarm)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+#log tr.s0 td:first-child{color:var(--muted)}
+#log tr.s1 td:last-child{color:var(--warn)}
+#log tr.s2 td:last-child{color:var(--alarm)}
+.note{font-size:12px;color:var(--muted);margin:0}
+details summary{cursor:pointer;font-weight:600}
+.wa{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:12px;align-items:end}
+.wa label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.wa input,.wa select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.wa label span{display:flex;gap:6px;align-items:center;color:var(--text)}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;font-size:13px;margin:8px 0}
+@media(max-width:1000px){.row1,.row2,.row3{grid-template-columns:1fr}.wa{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Online Condition Monitoring Motor Listrik 3 Fase</h1>
+    <p class="sub">Prototipe dashboard · <b>Data simulasi</b>, bukan pengukuran nyata · Motor contoh 15 kW, 380 V, 50 Hz, 4 kutub (1480 rpm)</p>
+  </div>
+  <div class="ctrl">
+    <label class="note">Skenario&nbsp;<select id="mode">
+      <option value="normal">Normal (kondisi sehat)</option>
+      <option value="unb_arus">Arus tidak seimbang antar fasa</option>
+      <option value="bar">Batang rotor retak</option>
+      <option value="bearing">Kerusakan bearing</option>
+      <option value="mech">Unbalance mekanik / misalignment</option>
+      <option value="ins">Degradasi isolasi belitan</option>
+      <option value="overload">Beban lebih (overload)</option>
+    </select></label>
+    <button id="pause">Jeda</button>
+    <button id="reset">Reset</button>
+  </div>
+</header>
+
+<main>
+  <section class="row1">
+    <div class="card health">
+      <h2>Skor kesehatan</h2>
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="54" fill="none" stroke="var(--line)" stroke-width="10"/>
+        <circle id="ring" cx="60" cy="60" r="54" fill="none" stroke="var(--ok)" stroke-width="10" stroke-linecap="round" transform="rotate(-90 60 60)" style="stroke-dasharray:339.3 339.3;transition:stroke-dasharray .6s"/>
+        <text x="60" y="58" text-anchor="middle" font-size="26" font-weight="700" fill="var(--text)" id="score">100</text>
+        <text x="60" y="76" text-anchor="middle" font-size="10" fill="var(--muted)">dari 100</text>
+      </svg>
+      <div class="big">Status keseluruhan: <b id="overall" class="t0">Normal</b></div>
+      <p class="note" style="margin-top:10px">Skor = rata-rata nilai tiap parameter (Normal 100, Waspada 60, Alarm 20). Gangguan simulasi naik bertahap selama ±25 detik.</p>
+      <p class="note" style="margin-top:8px">Waktu: <span id="clock"></span></p>
+    </div>
+
+    <div class="card">
+      <h2>Parameter utama</h2>
+      <div class="kpis" id="kpis"></div>
+    </div>
+  </section>
+
+  <section class="row2">
+    <div class="card">
+      <div class="cardhead">
+        <h2>Tren parameter</h2>
+        <select id="sel"></select>
+      </div>
+      <canvas id="trend"></canvas>
+      <div class="legend">Garis biru: nilai terukur (3 menit terakhir). Garis putus-putus kuning: batas peringatan. Merah: batas alarm.</div>
+    </div>
+    <div class="card">
+      <h2>Spektrum getaran (simulasi)</h2>
+      <canvas id="spec"></canvas>
+      <div class="legend">Amplitudo komponen frekuensi dalam mm/s: 1x = rotasi, 2x = harmonik kedua, BPFO/BPFI = frekuensi kerusakan bearing.</div>
+    </div>
+  </section>
+
+  <section class="row3">
+    <div class="card">
+      <h2>Diagnosis otomatis</h2>
+      <ul class="diag" id="diag"></ul>
+    </div>
+    <div class="card">
+      <h2>Arus fasa</h2>
+      <table>
+        <tr><th>Fasa</th><th class="n">Arus (A)</th></tr>
+        <tr><td>R (A)</td><td class="n" id="ia">–</td></tr>
+        <tr><td>S (B)</td><td class="n" id="ib">–</td></tr>
+        <tr><td>T (C)</td><td class="n" id="ic">–</td></tr>
+        <tr><th>Unbalance</th><th class="n" id="unbtxt">–</th></tr>
+      </table>
+      <p class="note" style="margin-top:10px">Unbalance = deviasi maksimum fasa terhadap rata-rata, dalam % rata-rata arus.</p>
+    </div>
+    <div class="card">
+      <h2>Log alarm</h2>
+      <table id="log"></table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead">
+      <h2>Notifikasi WhatsApp</h2>
+      <span class="note">Simulasi: pesan belum dikirim sungguhan</span>
+    </div>
+    <div class="wa">
+      <label>Nomor HP terdaftar
+        <input id="wa-no" type="tel" placeholder="08xxxxxxxxxx">
+      </label>
+      <label>Kirim saat
+        <select id="wa-lvl">
+          <option value="2">Alarm saja</option>
+          <option value="1">Waspada dan Alarm</option>
+        </select>
+      </label>
+      <label><span><input id="wa-on" type="checkbox" checked> Aktifkan notifikasi</span></label>
+    </div>
+    <p class="note" style="margin:12px 0 4px">Contoh pesan terakhir:</p>
+    <pre id="wa-msg">Belum ada pesan.</pre>
+    <table id="wa-log"><tr><td>Belum ada notifikasi</td></tr></table>
+    <p class="note" style="margin-top:8px">Di lapangan, pengiriman dilakukan oleh server atau edge device yang memanggil API WhatsApp Business atau gateway WA. Halaman web tidak bisa mengirim ke layanan luar secara langsung. Penerima juga harus sudah menyetujui menerima pesan.</p>
+  </section>
+
+  <section class="card">
+    <h2>Batas yang dipakai</h2>
+    <table id="limits"></table>
+    <p class="note" style="margin-top:8px">Semua ambang adalah nilai awal untuk prototipe. Kalibrasi dengan baseline motor sehat dan motor rusak sebelum dipakai di lapangan.</p>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Arsitektur sistem yang direncanakan</summary>
+      <table style="margin-top:10px">
+        <tr><th>Lapisan</th><th>Komponen usulan</th><th>Fungsi</th></tr>
+        <tr><td>Sensor</td><td>CT split-core (arus 3 fasa), akselerometer pada bearing DE dan NDE, PT100 atau termokopel (bearing dan stator), pembagi tegangan (tegangan fasa)</td><td>Mengukur kondisi listrik, mekanik, dan termal</td></tr>
+        <tr><td>Akuisisi</td><td>ADC multikanal (misalnya ADS1115 atau ADC 24-bit), sampling arus sekitar 5 kHz dan getaran sekitar 10 kHz</td><td>Data cukup untuk analisis MCSA dan spektrum getaran</td></tr>
+        <tr><td>Edge</td><td>ESP32 untuk prototipe ringan, atau Raspberry Pi / PC industri untuk FFT dan ekstraksi fitur</td><td>RMS, spektrum, indeks sideband, dan logika alarm di lokasi</td></tr>
+        <tr><td>Komunikasi</td><td>MQTT atau Modbus TCP ke PLC / SCADA</td><td>Integrasi dengan sistem pabrik</td></tr>
+        <tr><td>Data dan visual</td><td>TimescaleDB atau InfluxDB, Grafana, notifikasi (email atau WhatsApp gateway)</td><td>Riwayat tren, dashboard, dan peringatan</td></tr>
+        <tr><td>Analitik lanjut</td><td>Baseline per motor, zona ISO 10816-3, deteksi anomali (ML) setelah data cukup</td><td>Mengurangi alarm palsu dan memprediksi kerusakan</td></tr>
+      </table>
+    </details>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt=(v,d=1)=>Number(v).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const LV=['Normal','Waspada','Alarm'];
+const MODE_NAMES={normal:'Normal (kondisi sehat)',unb_arus:'Arus tidak seimbang antar fasa',bar:'Batang rotor retak',bearing:'Kerusakan bearing',mech:'Unbalance mekanik / misalignment',ins:'Degradasi isolasi belitan',overload:'Beban lebih (overload)'};
+const NOTE={
+  vib:'Mengacu zona ISO 10816-3 secara garis besar untuk mesin 15–300 kW. Verifikasi dengan standar yang berlaku.',
+  tb:'Ambang umum awal. Sesuaikan dengan spesifikasi pabrikan bearing.',
+  ts:'Kelas isolasi F (batas 155 °C) dengan margin.',
+  ir:'Ambang awal. Nilai minimum umum mengacu IEEE 43. Tren penurunan lebih penting dari nilai tunggal.',
+  unb:'Ambang awal (asumsi). Kalibrasi dengan motor sehat di bench uji.',
+  sb:'Ambang awal. Perlu kalibrasi dengan motor sehat dan motor rusak.',
+  ia:'FLA ≈ 29,8 A dihitung dari 15 kW, 380 V, cos φ 0,85, dan efisiensi 0,9.'
+};
+// Konfigurasi parameter. dir: 'hi' = nilai tinggi berbahaya, 'lo' = nilai rendah berbahaya
+const P=[
+  {id:'vib',label:'Getaran RMS (bearing DE)',unit:'mm/s',warn:2.8,alarm:4.5,dir:'hi',dec:2},
+  {id:'tb',label:'Suhu bearing DE',unit:'°C',warn:85,alarm:95,dir:'hi',dec:1},
+  {id:'ts',label:'Suhu belitan stator',unit:'°C',warn:110,alarm:130,dir:'hi',dec:1},
+  {id:'ir',label:'Resistansi isolasi',unit:'MΩ',warn:100,alarm:10,dir:'lo',dec:0},
+  {id:'unb',label:'Unbalance arus',unit:'%',warn:5,alarm:10,dir:'hi',dec:1},
+  {id:'sb',label:'Indeks sideband MCSA',unit:'dB',warn:-48,alarm:-40,dir:'hi',dec:1},
+  {id:'ia',label:'Arus rata-rata',unit:'A',warn:29.8,alarm:32,dir:'hi',dec:1}
+];
+const S={mode:'normal',k:0,paused:false,hist:{},lv:{},cnt:{},events:[],vals:{},cur:[24,24,24],spec:{}};
+P.forEach(p=>{S.hist[p.id]=[];S.lv[p.id]=undefined;S.cnt[p.id]=0;});
+const N=a=>(Math.random()*2-1)*a;
+const lvl=(p,v)=>p.dir==='hi'?(v>=p.alarm?2:v>=p.warn?1:0):(v<=p.alarm?2:v<=p.warn?1:0);
+const now=()=>new Date().toLocaleTimeString('id-ID');
+function pushEvent(txt,c){S.events.unshift({t:now(),txt,c});if(S.events.length>40)S.events.pop();waNotify(txt,c);}
+const WA={sent:[]};
+function waNotify(txt,c){
+  if(!c)return;
+  if(!$('wa-on').checked||c<Number($('wa-lvl').value))return;
+  const t=now(),no=$('wa-no').value.trim();
+  const msg='*['+LV[c].toUpperCase()+'] Motor 3 Fase*\n'+txt+'\nWaktu: '+t+'\nCek dasbor untuk diagnosis.';
+  WA.sent.unshift({t,to:no||'\u2013',txt,status:no?'Terkirim (simulasi)':'Gagal: nomor belum diisi'});
+  if(WA.sent.length>20)WA.sent.pop();
+  $('wa-msg').textContent=msg;
+  $('wa-log').innerHTML='<tr><th>Waktu</th><th>Ke</th><th>Isi ringkas</th><th>Status</th></tr>'+WA.sent.map(m=>'<tr><td>'+m.t+'</td><td>'+m.to+'</td><td>'+m.txt+'</td><td>'+m.status+'</td></tr>').join('');
+}
+
+function sample(){
+  // gangguan naik/turun bertahap (k: 0..1)
+  const target=S.mode==='normal'?0:1;
+  S.k+=Math.sign(target-S.k)*Math.min(Math.abs(target-S.k),0.04);
+  const k=S.k,m=S.mode;
+  let ia=24+N(0.25),ib=24+N(0.25),ic=24+N(0.25);
+  const comp={'1x':1.1,'2x':0.2,BPFO:0.1,BPFI:0.08,Lain:0.3};
+  let tb=58+N(0.6),ts=75+N(0.8),ir=850*(1-0.995*k)+N(15),sb=-55+N(1.2);
+  if(m==='unb_arus'){ia+=3.2*k;ib-=1.8*k;ic-=1.2*k;}
+  if(m==='bar'){sb+=15*k;const q=1.2*k;ia+=N(q);ib+=N(q);ic+=N(q);}
+  if(m==='bearing'){comp.BPFO+=4*k;comp.BPFI+=1.5*k;tb+=30*k;}
+  if(m==='mech'){comp['1x']+=4*k;comp['2x']+=1.2*k;}
+  if(m==='ins'){ts+=35*k;}
+  if(m==='overload'){ia+=10*k;ib+=10*k;ic+=10*k;ts+=30*k;tb+=10*k;}
+  const avg=(ia+ib+ic)/3;
+  const unb=Math.max(Math.abs(ia-avg),Math.abs(ib-avg),Math.abs(ic-avg))/avg*100;
+  const vib=Math.sqrt(Object.values(comp).reduce((s,x)=>s+x*x,0))+N(0.03);
+  const vals={vib,tb,ts,ir,unb,sb,ia:avg};
+  S.vals=vals;S.cur=[ia,ib,ic];S.spec=comp;
+  P.forEach(p=>{
+    const h=S.hist[p.id];h.push(vals[p.id]);if(h.length>180)h.shift();
+    const c=lvl(p,vals[p.id]);
+    if(S.lv[p.id]===undefined){S.lv[p.id]=c;return;}
+    // debounce: perubahan level harus bertahan 3 sampel
+    if(c!==S.lv[p.id]){
+      if(++S.cnt[p.id]>=3){S.cnt[p.id]=0;S.lv[p.id]=c;pushEvent(`${p.label}: ${LV[c]} (${fmt(vals[p.id],p.dec)} ${p.unit})`,c);}
+    }else S.cnt[p.id]=0;
+  });
+}
+
+function health(){
+  const L=P.map(p=>lvl(p,S.vals[p.id]));
+  const score=Math.round(L.reduce((s,l)=>s+[100,60,20][l],0)/P.length);
+  return {L,score,worst:Math.max(...L)};
+}
+
+function diagnose(){
+  const v=S.vals,s=S.spec,L={};P.forEach(p=>L[p.id]=lvl(p,v[p.id]));
+  const out=[];
+  if(L.sb)out.push([L.sb,`Indeks sideband MCSA naik (${fmt(v.sb,1)} dB). Indikasi batang rotor retak atau patah. Periksa rotor dengan uji MCSA lanjutan dan rencanakan inspeksi saat shutdown.`]);
+  if(L.unb)out.push([L.unb,`Unbalance arus antar fasa ${fmt(v.unb,1)} %. Periksa terminal, kontaktor, kabel, dan belitan. Nilai setinggi ini biasanya menandakan masalah pada sambungan atau belitan.`]);
+  if(L.vib){
+    if(s['1x']>1.5&&s['1x']>=s.BPFO+s.BPFI)out.push([L.vib,'Getaran didominasi frekuensi 1x. Indikasi unbalance rotor atau misalignment. Lakukan balancing dan cek alignment.']);
+    else if(s.BPFO+s.BPFI>1.5)out.push([L.vib,'Getaran memuncak di frekuensi BPFO/BPFI. Indikasi kerusakan bearing. Periksa pelumasan dan jadwalkan penggantian bearing.']);
+    else out.push([L.vib,'Getaran RMS di atas batas tanpa pola frekuensi yang jelas. Periksa pondasi, baut, dan kopling.']);
+  }
+  if(L.tb)out.push([L.tb,'Suhu bearing tinggi. Periksa jenis dan jumlah pelumas serta interval penggantiannya.']);
+  if(L.ts)out.push([L.ts,'Suhu belitan stator tinggi. Periksa beban, ventilasi, dan aliran udara pendingin.']);
+  if(L.ir)out.push([L.ir,'Resistansi isolasi turun. Kemungkinan kelembapan, kontaminasi, atau kerusakan isolasi. Lakukan uji megger dan indeks polarisasi sebelum motor dioperasikan lagi.']);
+  if(L.ia)out.push([L.ia,`Arus rata-rata ${fmt(v.ia,1)} A di atas arus nominal (FLA ≈ 29,8 A). Kurangi beban atau periksa kondisi mekanik.`]);
+  out.sort((a,b)=>b[0]-a[0]);
+  if(!out.length)out.push([0,'Tidak ada indikasi kelainan. Lanjutkan pemantauan rutin.']);
+  return out;
+}
+
+function setupCanvas(c){
+  const d=window.devicePixelRatio||1;
+  c.width=c.clientWidth*d;c.height=c.clientHeight*d;
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return g;
+}
+
+function drawTrend(){
+  const c=$('trend'),g=setupCanvas(c),W=c.clientWidth,H=c.clientHeight;
+  const p=P.find(x=>x.id===$('sel').value),a=S.hist[p.id];
+  g.clearRect(0,0,W,H);
+  let lo=Math.min(...a,p.warn,p.alarm),hi=Math.max(...a,p.warn,p.alarm);
+  const span=(hi-lo)||1;lo-=span*0.08;hi+=span*0.08;
+  const X=i=>40+(W-48)*i/((a.length-1)||1);
+  const Y=v=>12+(H-34)*(1-(v-lo)/(hi-lo));
+  g.font='11px system-ui';g.lineWidth=1;g.strokeStyle=css('--line');g.fillStyle=css('--muted');
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);g.beginPath();g.moveTo(40,y);g.lineTo(W-8,y);g.stroke();g.fillText(fmt(v,p.dec),2,y+4);}
+  [[p.warn,'--warn'],[p.alarm,'--alarm']].forEach(([v,col])=>{
+    g.setLineDash([5,4]);g.strokeStyle=css(col);g.beginPath();g.moveTo(40,Y(v));g.lineTo(W-8,Y(v));g.stroke();g.setLineDash([]);
+  });
+  g.strokeStyle=css('--acc');g.lineWidth=2;g.beginPath();
+  a.forEach((v,i)=>{const x=X(i),y=Y(v);i?g.lineTo(x,y):g.moveTo(x,y);});
+  g.stroke();
+}
+
+function drawSpec(){
+  const c=$('spec'),g=setupCanvas(c),W=c.clientWidth,H=c.clientHeight;
+  g.clearRect(0,0,W,H);
+  const labs=[['1x','1x'],['2x','2x'],['BPFO','BPFO'],['BPFI','BPFI'],['Lain','Lain']];
+  const max=Math.max(3,...Object.values(S.spec))*1.15;
+  const bw=(W-40)/labs.length;
+  g.textAlign='center';g.font='11px system-ui';
+  labs.forEach(([k,l],i)=>{
+    const v=S.spec[k],h=(H-50)*v/max,x=20+i*bw+bw*0.2,w=bw*0.6,y=H-28-h;
+    g.fillStyle=css('--acc');g.fillRect(x,y,w,h);
+    g.fillStyle=css('--text');g.fillText(fmt(v,2),x+w/2,y-5);
+    g.fillStyle=css('--muted');g.fillText(l,x+w/2,H-10);
+  });
+  g.textAlign='left';
+}
+
+function render(){
+  const h=health(),ring=$('ring');
+  ring.style.strokeDasharray=`${h.score/100*339.3} 339.3`;
+  ring.style.stroke=`var(--${['ok','warn','alarm'][h.worst]})`;
+  $('score').textContent=h.score;
+  $('overall').textContent=LV[h.worst];
+  $('overall').className='t'+h.worst;
+  P.forEach((p,i)=>{
+    const c=h.L[i];
+    $('v-'+p.id).textContent=fmt(S.vals[p.id],p.dec);
+    $('k-'+p.id).className='kpi s'+c;
+    $('b-'+p.id).textContent=LV[c];
+    $('b-'+p.id).className='badge t'+c;
+  });
+  $('ia').textContent=fmt(S.cur[0],1);
+  $('ib').textContent=fmt(S.cur[1],1);
+  $('ic').textContent=fmt(S.cur[2],1);
+  $('unbtxt').textContent=fmt(S.vals.unb,1)+' %';
+  $('clock').textContent=new Date().toLocaleString('id-ID');
+  $('diag').innerHTML=diagnose().map(([l,t])=>`<li class="dg c${l}"><b class="t${l}">${['Info','Peringatan','Alarm'][l]}</b>${t}</li>`).join('');
+  $('log').innerHTML=S.events.length?S.events.map(e=>`<tr class="s${e.c}"><td>${e.t}</td><td>${e.txt}</td></tr>`).join(''):'<tr><td>Belum ada kejadian</td></tr>';
+  drawTrend();drawSpec();
+}
+
+function buildUI(){
+  $('kpis').innerHTML=P.map(p=>`<div class="kpi s0" id="k-${p.id}"><span class="badge" id="b-${p.id}">Normal</span><div class="lab">${p.label}</div><div class="val"><span id="v-${p.id}">–</span> <span class="unit">${p.unit}</span></div><div class="rng">${p.dir==='hi'?`Peringatan ≥ ${fmt(p.warn,p.dec)} · Alarm ≥ ${fmt(p.alarm,p.dec)}`:`Peringatan ≤ ${fmt(p.warn,p.dec)} · Alarm ≤ ${fmt(p.alarm,p.dec)}`}</div></div>`).join('');
+  $('sel').innerHTML=P.map(p=>`<option value="${p.id}">${p.label}</option>`).join('');
+  $('limits').innerHTML=`<tr><th>Parameter</th><th class="n">Peringatan</th><th class="n">Alarm</th><th>Dasar</th></tr>`+P.map(p=>`<tr><td>${p.label} (${p.unit})</td><td class="n">${p.dir==='hi'?'≥ ':'≤ '}${fmt(p.warn,p.dec)}</td><td class="n">${p.dir==='hi'?'≥ ':'≤ '}${fmt(p.alarm,p.dec)}</td><td>${NOTE[p.id]}</td></tr>`).join('');
+}
+
+$('mode').onchange=e=>{S.mode=e.target.value;pushEvent('Skenario diubah: '+MODE_NAMES[S.mode],0);render();};
+$('sel').onchange=()=>drawTrend();
+$('pause').onclick=e=>{S.paused=!S.paused;e.target.textContent=S.paused?'Lanjutkan':'Jeda';};
+$('reset').onclick=()=>{
+  S.mode='normal';$('mode').value='normal';S.k=0;S.events=[];
+  P.forEach(p=>{S.hist[p.id]=[];S.lv[p.id]=undefined;S.cnt[p.id]=0;});
+  for(let i=0;i<120;i++)sample();
+  render();
+};
+window.addEventListener('resize',()=>{drawTrend();drawSpec();});
+
+buildUI();
+for(let i=0;i<120;i++)sample();
+render();
+setInterval(()=>{if(!S.paused){sample();render();}},1000);
+</script>
+</body>
+</html>
