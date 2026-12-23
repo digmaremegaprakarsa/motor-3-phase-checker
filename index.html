@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prototipe Online Condition Monitoring Motor 3 Fase</title>
 <style>
-:root{--bg:#0f1419;--panel:#171e26;--line:#26313d;--text:#e6edf3;--muted:#8b98a5;--ok:#3fb950;--warn:#d29922;--alarm:#f85149;--acc:#58a6ff;}
-@media (prefers-color-scheme: light){:root{--bg:#f4f6f8;--panel:#fff;--line:#d8dee4;--text:#1f2328;--muted:#656d76;--ok:#1a7f37;--warn:#9a6700;--alarm:#cf222e;--acc:#0969da;}}
+:root,[data-theme="dark"]{--bg:#0f1419;--panel:#171e26;--panel2:#11171e;--line:#26313d;--text:#e6edf3;--muted:#8b98a5;--ok:#3fb950;--warn:#d29922;--alarm:#f85149;--acc:#58a6ff;--acc-bg:rgba(88,166,255,.12);}
+[data-theme="light"]{--bg:#f4f6f8;--panel:#fff;--panel2:#f8fafc;--line:#d8dee4;--text:#1f2328;--muted:#656d76;--ok:#1a7f37;--warn:#9a6700;--alarm:#cf222e;--acc:#0969da;--acc-bg:rgba(9,105,218,.1);}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f4f6f8;--panel:#fff;--panel2:#f8fafc;--line:#d8dee4;--text:#1f2328;--muted:#656d76;--ok:#1a7f37;--warn:#9a6700;--alarm:#cf222e;--acc:#0969da;--acc-bg:rgba(9,105,218,.1);}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:background-color .2s,color .2s}
 header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:18px 24px;border-bottom:1px solid var(--line)}
 h1{font-size:19px;margin:0}
 h2{font-size:14px;margin:0 0 10px}
@@ -16,6 +17,26 @@ h2{font-size:14px;margin:0 0 10px}
 .ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 select,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
 main{padding:16px 24px;display:grid;gap:16px;max-width:1400px;margin:auto}
+.np-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.np-title{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.np-badge{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:rgba(63,185,80,.14);color:var(--ok);font-size:15px}
+.np-calc-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--acc);background:var(--acc-bg);border:1px solid rgba(88,166,255,.35);border-radius:8px;padding:6px 12px}
+.np-grid{display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));gap:12px}
+.np-field{display:grid;gap:5px}
+.np-field>span{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.np-box{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:5px 10px;min-height:42px}
+.np-box:focus-within{border-color:var(--acc)}
+.np-box input,.np-box select{border:0;background:transparent;color:var(--text);font:600 15px/1.2 inherit;width:100%;min-width:0;outline:none;padding:2px 0}
+.np-box select{cursor:pointer}
+.np-unit{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.np-seg{display:inline-flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:2px;flex-shrink:0}
+.np-seg button{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:4px 8px;border-radius:5px}
+.np-seg button.active{background:var(--acc);color:#fff}
+.np-row-end{display:flex;gap:8px;align-items:center}
+.np-row-end .np-box{flex:1}
+.np-zap{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:var(--acc-bg);border:1px solid rgba(88,166,255,.35);color:var(--acc);font-size:16px;padding:0;flex-shrink:0}
+@media(max-width:900px){.np-grid{grid-template-columns:repeat(2,minmax(160px,1fr))}}
+@media(max-width:600px){.np-grid{grid-template-columns:1fr}}
 .row1{display:grid;grid-template-columns:260px 1fr;gap:16px}
 .row2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
 .row3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
@@ -61,7 +82,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <header class="top">
   <div>
     <h1>Online Condition Monitoring Motor Listrik 3 Fase</h1>
-    <p class="sub">Prototipe dashboard · <b>Data simulasi</b>, bukan pengukuran nyata · Motor contoh 15 kW, 380 V, 50 Hz, 4 kutub (1480 rpm)</p>
+    <p class="sub">Prototipe dashboard · <b>Data simulasi</b>, bukan pengukuran nyata · Motor: <span id="motor-summary">15 kW, 380 V, 50 Hz, 4 kutub (1480 rpm)</span></p>
   </div>
   <div class="ctrl">
     <label class="note">Skenario&nbsp;<select id="mode">
@@ -73,12 +94,76 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
       <option value="ins">Degradasi isolasi belitan</option>
       <option value="overload">Beban lebih (overload)</option>
     </select></label>
+    <button id="theme-btn" type="button" title="Ubah tema tampilan">🌙 Mode Gelap</button>
     <button id="pause">Jeda</button>
     <button id="reset">Reset</button>
   </div>
 </header>
 
 <main>
+  <section class="card">
+    <div class="np-head">
+      <div class="np-title"><span class="np-badge">⚡</span> Spesifikasi Nameplate Elektrik</div>
+      <button type="button" class="np-calc-btn" id="calc-fla-top">⚡ Kalkulator FLA</button>
+    </div>
+    <div class="np-grid">
+      <label class="np-field">
+        <span>Daya</span>
+        <div class="np-box">
+          <input id="np-power" type="number" min="0.1" step="any" value="15">
+          <div class="np-seg" id="np-punit">
+            <button type="button" data-u="kW" class="active">kW</button>
+            <button type="button" data-u="HP">HP</button>
+            <button type="button" data-u="kVA">kVA</button>
+          </div>
+        </div>
+      </label>
+      <label class="np-field">
+        <span>Tegangan</span>
+        <div class="np-box">
+          <input id="np-volt" type="number" min="100" step="any" value="380">
+          <span class="np-unit">V</span>
+        </div>
+      </label>
+      <label class="np-field">
+        <span>Putaran</span>
+        <div class="np-box">
+          <input id="np-rpm" type="number" min="100" step="1" value="1480">
+          <span class="np-unit">RPM</span>
+        </div>
+      </label>
+      <label class="np-field">
+        <span>Frekuensi</span>
+        <div class="np-box">
+          <input id="np-hz" type="number" min="10" max="400" step="1" value="50">
+          <span class="np-unit">Hz</span>
+        </div>
+      </label>
+      <label class="np-field">
+        <span>Jumlah Kutub</span>
+        <div class="np-box">
+          <select id="np-poles">
+            <option value="2">2 kutub</option>
+            <option value="4" selected>4 kutub</option>
+            <option value="6">6 kutub</option>
+            <option value="8">8 kutub</option>
+            <option value="10">10 kutub</option>
+            <option value="12">12 kutub</option>
+          </select>
+        </div>
+      </label>
+      <label class="np-field">
+        <span>Arus Nominal (FLA)</span>
+        <div class="np-row-end">
+          <div class="np-box">
+            <input id="np-fla" type="number" min="0.1" step="0.1" value="29.8">
+            <span class="np-unit">A</span>
+          </div>
+          <button type="button" class="np-zap" id="calc-fla-btn" title="Hitung FLA otomatis dari Daya &amp; Tegangan">⚡</button>
+        </div>
+      </label>
+    </div>
+  </section>
   <section class="row1">
     <div class="card health">
       <h2>Skor kesehatan</h2>
@@ -188,6 +273,7 @@ const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim
 const fmt=(v,d=1)=>Number(v).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 const LV=['Normal','Waspada','Alarm'];
 const MODE_NAMES={normal:'Normal (kondisi sehat)',unb_arus:'Arus tidak seimbang antar fasa',bar:'Batang rotor retak',bearing:'Kerusakan bearing',mech:'Unbalance mekanik / misalignment',ins:'Degradasi isolasi belitan',overload:'Beban lebih (overload)'};
+const M={power:15,unit:'kW',volt:380,rpm:1480,hz:50,poles:4,fla:29.8};
 const NOTE={
   vib:'Mengacu zona ISO 10816-3 secara garis besar untuk mesin 15–300 kW. Verifikasi dengan standar yang berlaku.',
   tb:'Ambang umum awal. Sesuaikan dengan spesifikasi pabrikan bearing.',
@@ -195,7 +281,7 @@ const NOTE={
   ir:'Ambang awal. Nilai minimum umum mengacu IEEE 43. Tren penurunan lebih penting dari nilai tunggal.',
   unb:'Ambang awal (asumsi). Kalibrasi dengan motor sehat di bench uji.',
   sb:'Ambang awal. Perlu kalibrasi dengan motor sehat dan motor rusak.',
-  ia:'FLA ≈ 29,8 A dihitung dari 15 kW, 380 V, cos φ 0,85, dan efisiensi 0,9.'
+  ia:''
 };
 // Konfigurasi parameter. dir: 'hi' = nilai tinggi berbahaya, 'lo' = nilai rendah berbahaya
 const P=[
@@ -209,6 +295,50 @@ const P=[
 ];
 const S={mode:'normal',k:0,paused:false,hist:{},lv:{},cnt:{},events:[],vals:{},cur:[24,24,24],spec:{}};
 P.forEach(p=>{S.hist[p.id]=[];S.lv[p.id]=undefined;S.cnt[p.id]=0;});
+const r1=v=>Math.round(v*10)/10;
+function calcFLA(){
+  const p=Math.max(0.1,Number($('np-power').value)||15);
+  const v=Math.max(100,Number($('np-volt').value)||380);
+  let fla;
+  if(M.unit==='kVA')fla=(p*1000)/(Math.sqrt(3)*v);
+  else{
+    const kw=M.unit==='HP'?p*0.7457:p;
+    fla=(kw*1000)/(Math.sqrt(3)*v*0.85*0.9);
+  }
+  M.fla=Math.max(0.1,r1(fla));
+  $('np-fla').value=M.fla;
+  return M.fla;
+}
+function syncMotorNote(){
+  const pStr=fmt(M.power,M.power%1?1:0)+' '+M.unit;
+  $('motor-summary').textContent=`${pStr}, ${M.volt} V, ${M.hz} Hz, ${M.poles} kutub (${M.rpm} rpm)`;
+  NOTE.ia=M.unit==='kVA'
+    ?`FLA ≈ ${fmt(M.fla,1)} A dihitung dari ${pStr}, ${M.volt} V.`
+    :`FLA ≈ ${fmt(M.fla,1)} A dihitung dari ${pStr}, ${M.volt} V, cos φ 0,85, dan efisiensi 0,9.`;
+}
+function applyMotorSpecs(reseed){
+  const oldFla=M.fla||29.8;
+  M.power=Math.max(0.1,Number($('np-power').value)||15);
+  M.volt=Math.max(100,Number($('np-volt').value)||380);
+  M.rpm=Math.max(100,Math.round(Number($('np-rpm').value)||1480));
+  M.hz=Math.max(10,Math.min(400,Number($('np-hz').value)||50));
+  M.poles=Math.max(2,Number($('np-poles').value)||4);
+  M.fla=Math.max(0.1,r1(Number($('np-fla').value)||oldFla));
+  const iaParam=P.find(x=>x.id==='ia');
+  iaParam.warn=M.fla;
+  iaParam.alarm=r1(M.fla*1.075);
+  syncMotorNote();
+  const prevSel=$('sel').value||'vib';
+  buildUI();
+  $('sel').value=prevSel;
+  if(reseed&&oldFla>0){
+    const ratio=M.fla/oldFla;
+    S.hist.ia=S.hist.ia.map(x=>x*ratio);
+    S.cur=S.cur.map(x=>x*ratio);
+    if(S.vals.ia!==undefined)S.vals.ia*=ratio;
+  }
+  render();
+}
 const N=a=>(Math.random()*2-1)*a;
 const lvl=(p,v)=>p.dir==='hi'?(v>=p.alarm?2:v>=p.warn?1:0):(v<=p.alarm?2:v<=p.warn?1:0);
 const now=()=>new Date().toLocaleTimeString('id-ID');
@@ -229,16 +359,16 @@ function sample(){
   // gangguan naik/turun bertahap (k: 0..1)
   const target=S.mode==='normal'?0:1;
   S.k+=Math.sign(target-S.k)*Math.min(Math.abs(target-S.k),0.04);
-  const k=S.k,m=S.mode;
-  let ia=24+N(0.25),ib=24+N(0.25),ic=24+N(0.25);
+  const k=S.k,m=S.mode,fla=M.fla,baseI=fla*0.805,jit=fla*0.0085;
+  let ia=baseI+N(jit),ib=baseI+N(jit),ic=baseI+N(jit);
   const comp={'1x':1.1,'2x':0.2,BPFO:0.1,BPFI:0.08,Lain:0.3};
   let tb=58+N(0.6),ts=75+N(0.8),ir=850*(1-0.995*k)+N(15),sb=-55+N(1.2);
-  if(m==='unb_arus'){ia+=3.2*k;ib-=1.8*k;ic-=1.2*k;}
-  if(m==='bar'){sb+=15*k;const q=1.2*k;ia+=N(q);ib+=N(q);ic+=N(q);}
+  if(m==='unb_arus'){ia+=0.107*fla*k;ib-=0.06*fla*k;ic-=0.04*fla*k;}
+  if(m==='bar'){sb+=15*k;const q=0.04*fla*k;ia+=N(q);ib+=N(q);ic+=N(q);}
   if(m==='bearing'){comp.BPFO+=4*k;comp.BPFI+=1.5*k;tb+=30*k;}
   if(m==='mech'){comp['1x']+=4*k;comp['2x']+=1.2*k;}
   if(m==='ins'){ts+=35*k;}
-  if(m==='overload'){ia+=10*k;ib+=10*k;ic+=10*k;ts+=30*k;tb+=10*k;}
+  if(m==='overload'){ia+=0.335*fla*k;ib+=0.335*fla*k;ic+=0.335*fla*k;ts+=30*k;tb+=10*k;}
   const avg=(ia+ib+ic)/3;
   const unb=Math.max(Math.abs(ia-avg),Math.abs(ib-avg),Math.abs(ic-avg))/avg*100;
   const vib=Math.sqrt(Object.values(comp).reduce((s,x)=>s+x*x,0))+N(0.03);
@@ -274,7 +404,7 @@ function diagnose(){
   if(L.tb)out.push([L.tb,'Suhu bearing tinggi. Periksa jenis dan jumlah pelumas serta interval penggantiannya.']);
   if(L.ts)out.push([L.ts,'Suhu belitan stator tinggi. Periksa beban, ventilasi, dan aliran udara pendingin.']);
   if(L.ir)out.push([L.ir,'Resistansi isolasi turun. Kemungkinan kelembapan, kontaminasi, atau kerusakan isolasi. Lakukan uji megger dan indeks polarisasi sebelum motor dioperasikan lagi.']);
-  if(L.ia)out.push([L.ia,`Arus rata-rata ${fmt(v.ia,1)} A di atas arus nominal (FLA ≈ 29,8 A). Kurangi beban atau periksa kondisi mekanik.`]);
+  if(L.ia)out.push([L.ia,`Arus rata-rata ${fmt(v.ia,1)} A di atas arus nominal (FLA ≈ ${fmt(M.fla,1)} A). Kurangi beban atau periksa kondisi mekanik.`]);
   out.sort((a,b)=>b[0]-a[0]);
   if(!out.length)out.push([0,'Tidak ada indikasi kelainan. Lanjutkan pemantauan rutin.']);
   return out;
@@ -361,6 +491,34 @@ $('reset').onclick=()=>{
 };
 window.addEventListener('resize',()=>{drawTrend();drawSpec();});
 
+function setTheme(theme){
+  document.documentElement.dataset.theme=theme;
+  localStorage.setItem('motor_theme',theme);
+  $('theme-btn').textContent=theme==='dark'?'☀️ Mode Terang':'🌙 Mode Gelap';
+  if(S.vals.vib!==undefined){drawTrend();drawSpec();}
+}
+const savedTheme=localStorage.getItem('motor_theme')||(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+setTheme(savedTheme);
+$('theme-btn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+$('np-punit').onclick=e=>{
+  const btn=e.target.closest('button[data-u]');if(!btn)return;
+  M.unit=btn.dataset.u;
+  $('np-punit').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));
+  calcFLA();applyMotorSpecs(true);
+};
+['np-power','np-volt'].forEach(id=>$(id).addEventListener('input',()=>{calcFLA();applyMotorSpecs(true);}));
+['np-hz','np-poles'].forEach(id=>$(id).addEventListener('change',()=>{
+  const hz=Math.max(10,Math.min(400,Number($('np-hz').value)||50));
+  const poles=Math.max(2,Number($('np-poles').value)||4);
+  $('np-rpm').value=Math.round((120*hz/poles)*0.9867/5)*5;
+  applyMotorSpecs(false);
+}));
+$('np-rpm').addEventListener('input',()=>applyMotorSpecs(false));
+$('np-fla').addEventListener('input',()=>applyMotorSpecs(true));
+['calc-fla-top','calc-fla-btn'].forEach(id=>$(id).onclick=()=>{calcFLA();applyMotorSpecs(true);});
+
+syncMotorNote();
 buildUI();
 for(let i=0;i<120;i++)sample();
 render();
