@@ -18,9 +18,7 @@ h2{font-size:14px;margin:0 0 10px}
 select,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
 main{padding:16px 24px;display:grid;gap:16px;max-width:1400px;margin:auto}
 .np-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.np-title{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.np-badge{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:rgba(63,185,80,.14);color:var(--ok);font-size:15px}
-.np-calc-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--acc);background:var(--acc-bg);border:1px solid rgba(88,166,255,.35);border-radius:8px;padding:6px 12px}
+.np-title{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .np-grid{display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));gap:12px}
 .np-field{display:grid;gap:5px}
 .np-field>span{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
@@ -32,9 +30,6 @@ main{padding:16px 24px;display:grid;gap:16px;max-width:1400px;margin:auto}
 .np-seg{display:inline-flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:2px;flex-shrink:0}
 .np-seg button{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:4px 8px;border-radius:5px}
 .np-seg button.active{background:var(--acc);color:#fff}
-.np-row-end{display:flex;gap:8px;align-items:center}
-.np-row-end .np-box{flex:1}
-.np-zap{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:var(--acc-bg);border:1px solid rgba(88,166,255,.35);color:var(--acc);font-size:16px;padding:0;flex-shrink:0}
 @media(max-width:900px){.np-grid{grid-template-columns:repeat(2,minmax(160px,1fr))}}
 @media(max-width:600px){.np-grid{grid-template-columns:1fr}}
 .row1{display:grid;grid-template-columns:260px 1fr;gap:16px}
@@ -103,8 +98,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <main>
   <section class="card">
     <div class="np-head">
-      <div class="np-title"><span class="np-badge">⚡</span> Spesifikasi Nameplate Elektrik</div>
-      <button type="button" class="np-calc-btn" id="calc-fla-top">⚡ Kalkulator FLA</button>
+      <div class="np-title">Spesifikasi Nameplate Elektrik</div>
     </div>
     <div class="np-grid">
       <label class="np-field">
@@ -154,12 +148,9 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
       </label>
       <label class="np-field">
         <span>Arus Nominal (FLA)</span>
-        <div class="np-row-end">
-          <div class="np-box">
-            <input id="np-fla" type="number" min="0.1" step="0.1" value="29.8">
-            <span class="np-unit">A</span>
-          </div>
-          <button type="button" class="np-zap" id="calc-fla-btn" title="Hitung FLA otomatis dari Daya &amp; Tegangan">⚡</button>
+        <div class="np-box">
+          <input id="np-fla" type="number" min="0.1" step="0.1" value="29.8">
+          <span class="np-unit">A</span>
         </div>
       </label>
     </div>
@@ -516,7 +507,6 @@ $('np-punit').onclick=e=>{
 }));
 $('np-rpm').addEventListener('input',()=>applyMotorSpecs(false));
 $('np-fla').addEventListener('input',()=>applyMotorSpecs(true));
-['calc-fla-top','calc-fla-btn'].forEach(id=>$(id).onclick=()=>{calcFLA();applyMotorSpecs(true);});
 
 syncMotorNote();
 buildUI();
